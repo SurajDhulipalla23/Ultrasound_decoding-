@@ -1,0 +1,4 @@
+# Ablation: five images fed to the decoder.
+extends: default.yaml
+data:
+  n_frames: 5

@@ -1,0 +1,2 @@
+# Step 2: masked autoencoder on unlabelled clips from all training sessions.
+extends: default.yaml

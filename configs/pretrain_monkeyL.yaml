@@ -1,0 +1,4 @@
+# Cross-animal test: encoder that has only seen monkey L.
+extends: default.yaml
+pretrain:
+  monkeys: [L]

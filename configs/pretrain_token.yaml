@@ -1,0 +1,4 @@
+# Step 3, option two: the encoder also receives each session's vascular image.
+extends: default.yaml
+model:
+  session_token: true

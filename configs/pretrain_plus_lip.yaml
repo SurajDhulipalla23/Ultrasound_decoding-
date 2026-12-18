@@ -1,0 +1,4 @@
+# Ablation: all unlabelled 2023 data plus the 2025 LIP release.
+extends: default.yaml
+pretrain:
+  extra_datasets: [lip2025]

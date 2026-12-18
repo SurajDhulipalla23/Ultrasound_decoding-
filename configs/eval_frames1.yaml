@@ -1,0 +1,4 @@
+# Ablation: one image fed to the decoder.
+extends: default.yaml
+data:
+  n_frames: 1

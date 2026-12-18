@@ -1,0 +1,4 @@
+# Ablation: 25% of the unlabelled data.
+extends: default.yaml
+pretrain:
+  data_fraction: 0.25

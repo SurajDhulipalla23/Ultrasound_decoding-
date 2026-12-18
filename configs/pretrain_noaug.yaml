@@ -1,0 +1,4 @@
+# Ablation: pretraining without the shift-and-rotate augmentation.
+extends: default.yaml
+pretrain:
+  augment: false

@@ -1,0 +1,54 @@
+# Tiny end-to-end run on synthetic data. Checks that the code runs, nothing more.
+extends: default.yaml
+device: cpu
+paths:
+  processed: runs/smoke/data
+  manifest: runs/smoke/splits.json
+  runs: runs/smoke
+  results: runs/smoke/results
+data:
+  dataset: synthetic
+  buffer: 30
+calibration:
+  ks: [0, 5, 10, 20]
+  pool_size: 20
+  min_test: 15
+baseline:
+  min_train: 10
+registration:
+  max_shift_px: 6
+  max_rot_deg: 6
+model:
+  dim: 32
+  depth: 1
+  heads: 2
+  dec_dim: 32
+  dec_depth: 1
+pretrain:
+  steps: 60
+  batch_size: 16
+  warmup_steps: 10
+  aug_shift_px: 3
+  aug_rot_deg: 3
+  num_workers: 0
+  log_every: 20
+regnet:
+  steps: 300
+  batch_size: 16
+  width: 16
+  images_per_session: 4
+head:
+  epochs: 15
+  calib_steps: 15
+supervised:
+  epochs: 8
+eval:
+  seeds: [0, 1]
+  n_boot: 200
+  n_perm: 200
+  regnet: runs/smoke/regnet/smoke/regnet.pt
+  encoders:
+    pretrained: runs/smoke/pretrain/smoke/encoder.pt
+    pretrained_token: runs/smoke/pretrain/smoke_token/encoder.pt
+    source_L: runs/smoke/pretrain/smoke_L/encoder.pt
+    source_P: runs/smoke/pretrain/smoke_P/encoder.pt
