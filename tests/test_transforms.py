@@ -70,3 +70,9 @@ def test_a_bad_alignment_is_rejected():
     info = checked(fixed, fixed, (6.0, 6.0, 0.1))
     assert not info["accepted"] and info["params"] == [0.0, 0.0, 0.0]
     assert np.isclose(ncc(fixed, fixed), 1.0)
+
+
+def test_random_params_are_float32_and_within_range():
+    params = random_params(200, 6, 4)
+    assert params.dtype == torch.float32  # float64 cannot be moved to Apple's GPU backend
+    assert params[:, :2].abs().max() <= 6 and params[:, 2].abs().max() <= np.deg2rad(4) + 1e-6

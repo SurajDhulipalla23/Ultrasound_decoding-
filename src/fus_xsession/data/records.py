@@ -20,6 +20,7 @@ class SessionRecord:
     n_targets: int
     n_trials: int
     pretraining_session: str | None = None  # session the published study reused, e.g. "S2R1"
+    retraining: bool = True  # False: the closed-loop decoder was not updated during the session
     project: str | None = None  # lip2025 only: "8-DIR" or "RT BMI"
 
     @property
@@ -71,6 +72,7 @@ def load_project_record(path: str | Path, dataset: str) -> list[SessionRecord]:
                 n_targets=int(row["nTargets"]),
                 n_trials=int(row["nTrials"]),
                 pretraining_session=None if pre in (None, "N/A") else str(pre),
+                retraining=bool(row.get("retraining", 1)),
                 project=row.get("Project"),
             )
         )

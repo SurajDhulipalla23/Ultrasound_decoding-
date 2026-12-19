@@ -9,7 +9,16 @@ open decisions below, revise the pass marks against the reproduced baseline,
 change the status line to `Status: FROZEN`, and commit. Held-out access is then
 logged to `results/heldout_access.log`.
 
-Nothing below has been run on real data yet.
+State of the data as of 2026-12-18:
+
+- All 24 sessions are converted. `results/session_summary.csv` lists image size
+  and trial counts for every session, held-out ones included. Its count of
+  rewarded trials shows roughly how often the closed-loop decoder was right on
+  the day.
+- The published decoder has been replayed on training and validation sessions
+  only. No decoder has been fitted to or scored on a held-out session, and the
+  predictions logged in held-out files have not been scored.
+- No network has been trained on real data.
 
 ## Open decisions (must be settled before freezing)
 
@@ -28,28 +37,45 @@ Nothing below has been run on real data yet.
    where a group has only 4 sessions. All configs currently point at this one.
    The literal split is kept as `splits/bmi2023_by_monkey.json`.
 
-2. **What stands in for the hand-aligned baseline.** The published alignment was
-   done by a person in an interactive tool and the resulting transforms are not
-   in the data release. The reuse baseline here uses an automatic intensity-based
-   rigid registration instead (`reuse_linear_classical`), and RQ1 is judged
-   against both that and the published numbers. A file of manual transforms can
-   be supplied through `registration.manual_file` if someone repeats the manual
-   step.
+2. **What stands in for the published alignment.** The paper's methods describe
+   it as semi-automated: an automatic intensity-based rigid registration of the
+   two vessel images (MATLAB `imregtform`, mean squared error), with a person
+   shifting and rotating by hand only when that result looked wrong. The final
+   transforms are not in the release. The reuse baseline here
+   (`reuse_linear_classical`) is an automatic intensity-based rigid registration
+   too, so it is the same kind of method without the manual fallback. Decide
+   whether RQ1's comparison is against that baseline, the published numbers, or
+   both. A file of manual transforms can be supplied through
+   `registration.manual_file` if someone repeats the manual step.
 
-3. **How RQ1's "warm-up trials" is counted.** The published 9 and 71 come from
-   replaying a session online with retraining after every trial. The calibration
-   sweep only tests k = 0, 5, 10, 20, 50, 100, so it cannot resolve 71 from 100.
-   Either add sizes (for example 15, 30, 75) or judge RQ1 on online replay.
+3. **How RQ1's "warm-up trials" is counted.** Confirmed from the paper and its
+   analysis code: 9 and 71 are the mean number of *predicted* trials after which
+   cumulative accuracy stays significant, in closed-loop sessions that started
+   from an earlier session, so prediction began on trial 1. The online replay
+   here reports the same quantity. The calibration sweep only tests
+   k = 0, 5, 10, 20, 50, 100 and measures something different (accuracy on later
+   trials after k labelled ones), so it cannot resolve 71 from 100. Either judge
+   RQ1 on online replay or add sizes to the sweep.
 
-4. **Paper numbers.** The published values in `baseline/reproduce.py` are copied
-   from the spec. Confirm them, the sessions they average over, and the number of
-   trials collected before the first prediction (`baseline.min_train`, currently
-   30, a placeholder) against the paper's methods.
+4. **The pass marks rest on few sessions.** The paper's 9 is the mean of three
+   sessions and its 71 the mean of four (standard error 29). Under the default
+   split, two of each are held out, leaving one or two per monkey to tune on.
+   On training and validation sessions the logged predictions give 10 trials
+   for monkey P (one session) and 84 and 27 for monkey L. Decide whether the
+   pass mark is the published mean or the per-session values on the held-out
+   sessions themselves.
 
-5. **Which trials count.** Currently every trial whose memory period completed
-   (`data.trial_filter: completed`). The alternative is successful trials only.
-   In closed-loop sessions success depended on the online decoder being right,
-   so "successful only" would select trials the published decoder found easy.
+5. **Which trials count.** Currently every trial whose memory period ran to its
+   planned length and either drew a closed-loop prediction or was followed by
+   the animal holding the target (`data.trial_filter: completed`). The paper
+   calls these valid trials. The alternative is rewarded trials only. In
+   closed-loop sessions reward depended on the online decoder being right, so
+   "rewarded only" would select trials the published decoder found easy.
+
+6. **What to do about S1 and S2.** Our replay of the first two monkey P sessions
+   is 8 and 17 points more accurate than the predictions logged on those days,
+   and the cause is not established (see README). Both are training sessions
+   under the default split. Decide whether that is acceptable before freezing.
 
 ## Research questions and pass marks
 
@@ -96,8 +122,8 @@ is a valid result and is reported as one.
 
 ## Statistics
 
-- Significance against chance uses the original study's tests, confirmed from its
-  published analysis code: one-sided binomial test for two targets; for eight
+- Significance against chance uses the original study's tests, confirmed from the
+  paper and its analysis code: one-sided binomial test for two targets; for eight
   targets, mean angular error against a null of uniformly random directions.
   A label-permutation p-value is reported alongside.
 - 95% confidence intervals by bootstrap over test trials (2000 resamples).

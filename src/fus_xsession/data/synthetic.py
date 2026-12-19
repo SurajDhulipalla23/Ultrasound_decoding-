@@ -80,13 +80,14 @@ def simulate_session(
 ) -> dict:
     """Simulate one session. Returns frames `(n, Z, X)` and the per-frame task record."""
     labels_pool = label_values(n_targets)
-    states, labels, predicted, drive_label = [], [], [], []
+    states, labels, predicted, drive_label, planned = [], [], [], [], []
 
-    def add(state: int, n: int, label: float, driven: bool) -> None:
+    def add(state: int, n: int, label: float, driven: bool, n_planned: float = np.nan) -> None:
         states.extend([state] * n)
         labels.extend([label] * n)
         predicted.extend([np.nan] * n)
         drive_label.extend([label if driven else np.nan] * n)
+        planned.extend([n_planned] * n)
 
     add(9, 64, np.nan, False)  # lead-in so the first trials have a full buffer
     for trial in range(n_trials):
@@ -95,13 +96,16 @@ def simulate_session(
         add(1, 1, label, False)
         add(2, 2, label, False)
         add(3, 1, label, True)
+        n_memory = int(rng.integers(8, 13))  # planned length, as in the real `memory_length`
         if rng.random() < abort_rate:
-            add(4, int(rng.integers(2, 5)), label, True)
-            add(9, 6, np.nan, False)
+            add(4, int(rng.integers(2, 5)), label, True, n_memory)
+            add(9, 6, np.nan, False, n_memory)
             continue
-        add(4, int(rng.integers(8, 13)), label, True)
+        add(4, n_memory, label, True, n_memory)
         if trial >= 10:  # the closed-loop decoder starts predicting after a warm-up
             predicted[-1] = label if rng.random() < 0.75 else float(rng.choice(labels_pool))
+        if rng.random() < 0.5:  # the memory state often outlasts the planned length by a frame
+            add(4, 1, label, True, n_memory)
         add(5, 1, label, True)
         add(6, 1, label, True)
         add(7, 1, label, False)
@@ -133,7 +137,7 @@ def simulate_session(
         "actual_labels": np.array(labels, dtype=float),
         "predicted_labels": np.array(predicted, dtype=float),
         "timestamps": stamps,
-        "memory_length": np.full(n, 5.0),
+        "memory_length": np.array(planned, dtype=float),
         "frame_num": np.arange(1, n + 1, dtype=float),
     }
     return {"dop": dop, "frames": frames, "vascular_map": dop.mean(axis=0)}

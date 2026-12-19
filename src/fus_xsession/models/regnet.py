@@ -45,7 +45,8 @@ class RegNet(nn.Module):
         nn.init.zeros_(self.head[-1].weight)
         nn.init.zeros_(self.head[-1].bias)
         self.register_buffer(
-            "scale", torch.tensor([max_shift_px, max_shift_px, np.deg2rad(max_rot_deg)]),
+            "scale", torch.tensor([max_shift_px, max_shift_px, float(np.deg2rad(max_rot_deg))],
+                                  dtype=torch.float32),
             persistent=False,
         )
 

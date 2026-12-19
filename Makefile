@@ -24,6 +24,7 @@ install:
 
 # -- data ---------------------------------------------------------------------------------
 # The split manifests in splits/ are committed; `make splits` rebuilds them from the records.
+# Streams each file out of the remote archive and checks its CRC; safe to rerun.
 data:
 	$(PY) scripts/download_data.py --dataset bmi2023 --yes
 	$(PY) scripts/convert_mat.py --dataset bmi2023

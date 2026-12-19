@@ -14,7 +14,7 @@ import numpy as np
 from ..data.labels import angular_error, label_values
 from ..eval.metrics import chance_level
 from ..eval.significance import last_nonsignificant_trial
-from .pca_lda import DirectionDecoder
+from .pca_lda import DirectionDecoder, isometric_coordinates
 
 
 def angular_last_nonsignificant(
@@ -58,6 +58,13 @@ def simulate_online(
     n = len(y)
     success = np.ones(n, dtype=bool) if success is None else np.asarray(success, dtype=bool)
     have_pre = pre_x is not None and len(pre_x) > 0
+    # Same predictions, far fewer numbers per trial: see `isometric_coordinates`.
+    stacked = [np.reshape(pre_x, (len(pre_x), -1))] if have_pre else []
+    coords = isometric_coordinates(np.concatenate([*stacked, np.reshape(x, (n, -1))]))
+    if have_pre:
+        pre_x, x = coords[: len(pre_x)], coords[len(pre_x) :]
+    else:
+        x = coords
     train_x = [pre_x] if have_pre else []
     train_y = [np.asarray(pre_y)] if have_pre else []
     n_train = len(pre_x) if have_pre else 0

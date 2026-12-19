@@ -5,10 +5,8 @@ Variable names and sizes follow `DescriptionOfFiles.pdf` in the 2023 release:
 `predicted_labels`, `timestamps`, `memory_length` and `frame_num` have one entry
 per frame; `neurovascular_map` is the session anatomy image.
 
-MATLAB saves files over 2 GB as v7.3 (HDF5) and smaller ones in the older binary
-format, so both readers are needed. Neither path has been run against the real
-files yet: run `scripts/convert_mat.py --inspect <file>` on the first download
-and compare with the report this module writes.
+The released files are all MATLAB v7.3 (HDF5), which stores arrays with the axes
+reversed. The older binary format is still read in case a file is re-saved.
 """
 
 from __future__ import annotations
@@ -30,8 +28,8 @@ FRAME_VARS = (
 
 
 def is_hdf5(path: str | Path) -> bool:
-    with open(path, "rb") as f:
-        return f.read(8) == b"\x89HDF\r\n\x1a\n"
+    """True for MATLAB v7.3 files, which put a 512-byte text header before the HDF5 signature."""
+    return bool(h5py.is_hdf5(str(path)))
 
 
 def inspect_mat(path: str | Path) -> dict[str, str]:
@@ -95,7 +93,8 @@ def convert_bmi_session(mat_path: str | Path, record: SessionRecord, out_root: s
         raise KeyError(f"{mat_path.name}: missing variables {missing}")
 
     trials = segment_trials(
-        frames["state_num"], frames["actual_labels"], frames.get("predicted_labels")
+        frames["state_num"], frames["actual_labels"], frames.get("predicted_labels"),
+        frames.get("memory_length"),
     )
     stamps = frames.get("timestamps")
     frame_rate = float(1.0 / np.median(np.diff(stamps))) if stamps is not None else 2.0

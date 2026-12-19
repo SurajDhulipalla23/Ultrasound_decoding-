@@ -1,2 +1,5 @@
 # Step 1: reproduce the published linear decoder.
 extends: default.yaml
+
+baseline:
+  classwise: paper     # class-wise PCA + LDA for 2 targets, PCA + LDA for 8, as published

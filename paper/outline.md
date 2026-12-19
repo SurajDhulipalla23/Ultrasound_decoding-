@@ -8,8 +8,11 @@ Every number traces to a CSV in `results/`. Results are reported per monkey.
    departure from the original split and why.
 4. **Methods.** Published decoder; masked autoencoder; two alignment options; classifier
    and calibration.
-5. **Reproduction.** Paper numbers next to ours (`results/figures/reproduction_table.md`).
-   State plainly that the hand-aligned baseline uses an automatic stand-in.
+5. **Reproduction.** Paper numbers next to ours (`results/figures/reproduction_table.md`)
+   and the per-session agreement with the logged closed-loop predictions
+   (`results/figures/reproduction_agreement.md`). State plainly that the reuse baseline
+   is the automatic part of the published alignment without its manual fallback, and
+   that the first two monkey P sessions do not match the logged predictions.
 6. **Results.**
    - RQ1 to RQ4, each marked passed, failed or inconclusive against its frozen pass mark.
    - Headline figure per monkey; all-conditions figure; ablations.

@@ -5,12 +5,14 @@
     python scripts/convert_mat.py --dataset lip2025      # unlabelled frames only
 
 Writes `<out>/<dataset>/conversion_report.json`, which records image size, frame
-rate and trial counts per session next to the counts in the project record.
+rate and trial counts per session next to the counts in the project record, and
+for the 2023 release a table of the same numbers in `results/session_summary.csv`.
 """
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -30,6 +32,28 @@ def find_one(root: Path, name: str) -> Path | None:
     return hits[0] if hits else None
 
 
+def write_summary(report: dict, path: Path) -> None:
+    """Counts only, no image data: safe to commit."""
+    rows = []
+    for key, v in report.items():
+        online = v["online_minus_anchor_frames"]
+        rows.append({
+            "session": key, "monkey": v["monkey"], "group": v["group"],
+            "image_z": v["shape"][0], "image_x": v["shape"][1], "n_frames": v["n_frames"],
+            "frame_rate_hz": v["frame_rate"], "n_trials_record": v["n_trials_record"],
+            "n_memory_periods": v["n_memory_periods"], "n_completed": v["n_completed"],
+            "n_rewarded": v["n_success"], "n_online_predictions": online["n"],
+            "online_minus_anchor_min": online["min"], "online_minus_anchor_max": online["max"],
+        })
+    rows.sort(key=lambda r: int(r["session"].split("/S")[1].split("R")[0]))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"summary: {path}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--inspect", metavar="FILE", help="print a file's variables and exit")
@@ -39,6 +63,7 @@ def main() -> None:
     parser.add_argument("--sessions", nargs="*", help="only these, e.g. S3R1 S4R1")
     parser.add_argument("--dop-var", help="lip2025: name of the image-stack variable")
     parser.add_argument("--force", action="store_true", help="reconvert sessions already done")
+    parser.add_argument("--summary", default="results/session_summary.csv")
     args = parser.parse_args()
 
     if args.inspect:
@@ -79,6 +104,8 @@ def main() -> None:
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(json.dumps(report, indent=2))
     print(f"report: {report_path}")
+    if args.dataset == "bmi2023" and report:
+        write_summary(report, Path(args.summary))
 
 
 if __name__ == "__main__":

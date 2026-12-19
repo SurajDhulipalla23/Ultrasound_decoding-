@@ -14,20 +14,54 @@ from fus_xsession.data.trials import segment_trials, select_trials
 
 
 def test_segment_trials_reads_the_state_record():
-    #        fix  cue  memory      acquire  hold  reward  iti   | aborted trial        | iti
-    state = [1, 2, 3, 4, 4, 4, 4, 5, 6, 7, 8, 8, 1, 2, 3, 4, 4, 9, 9, 1, 3, 4, 4, 4, 5, 9]
-    labels = [1] * 12 + [2] * 7 + [2] * 7
-    predicted = [np.nan] * 26
+    #        fix  cue  memory      acquire  hold  reward  iti
+    state = [1, 2, 3, 4, 4, 4, 4, 5, 6, 7, 8, 8]
+    state += [1, 2, 3, 4, 4, 9, 9]  # aborted during memory
+    state += [1, 3, 4, 4, 4, 5, 9]  # left fixation early: target acquire, abort, no prediction
+    state += [2, 3, 4, 4, 4, 9, 9]  # memory finished and a prediction was made, then an abort
+    labels = [1] * 12 + [2] * 21
+    predicted = [np.nan] * len(state)
     predicted[6] = 1.0
+    predicted[30] = 1.0
     trials = segment_trials(state, labels, predicted)
-    assert [t["anchor"] for t in trials] == [6, 16, 23]
-    assert [t["n_memory_frames"] for t in trials] == [4, 2, 3]
-    assert [t["success"] for t in trials] == [True, False, False]
-    # Aborted during memory -> not completed. Memory finished but movement failed -> completed.
-    assert [t["completed"] for t in trials] == [True, False, True]
+    assert [t["anchor"] for t in trials] == [6, 16, 23, 30]
+    assert [t["n_memory_frames"] for t in trials] == [4, 2, 3, 3]
+    assert [t["success"] for t in trials] == [True, False, False, False]
+    assert [t["completed"] for t in trials] == [True, False, False, True]
     assert trials[0]["online_pred"] == 1 and trials[0]["online_frame"] == 6
-    assert [t["index"] for t in select_trials(trials, [1, 2], "completed")] == [0, 2]
+    assert [t["index"] for t in select_trials(trials, [1, 2], "completed")] == [0, 3]
     assert [t["index"] for t in select_trials(trials, [1, 2], "success")] == [0]
+
+
+def test_anchor_follows_the_planned_memory_length():
+    #        fix cue memory         hold reward iti | fix cue memory (cut short) abort
+    state = [2, 3, 4, 4, 4, 4, 4, 6, 7, 8, 8, 2, 3, 4, 4, 5, 9, 9]
+    planned = [np.nan] * 2 + [4] * 9 + [np.nan] * 2 + [5] * 5
+    predicted = [np.nan] * len(state)
+    predicted[5] = 2.0  # the decoder predicts on the fourth memory frame
+    trials = segment_trials(state, [2] * len(state), predicted, planned)
+    assert trials[0]["memory_end"] == 6 and trials[0]["anchor"] == 5
+    assert trials[0]["online_frame"] == trials[0]["anchor"] and trials[0]["completed"]
+    # Two memory frames out of a planned five: never completed, whatever follows.
+    assert trials[1]["anchor"] == trials[1]["memory_end"] == 14 and not trials[1]["completed"]
+
+
+def test_matlab_v73_header_is_recognised(tmp_path):
+    """MATLAB v7.3 files start with a 512-byte text header, then the HDF5 signature."""
+    import h5py
+
+    from fus_xsession.data.convert import is_hdf5
+
+    path = tmp_path / "v73.mat"
+    with h5py.File(path, "w", userblock_size=512) as f:
+        f["x"] = np.zeros(3)
+    with open(path, "r+b") as f:
+        f.write(b"MATLAB 7.3 MAT-file".ljust(512, b" "))
+    assert is_hdf5(path)
+    assert "x" in inspect_mat(path)
+    plain = tmp_path / "v5.mat"
+    plain.write_bytes(b"MATLAB 5.0 MAT-file".ljust(512, b" "))
+    assert not is_hdf5(plain)
 
 
 def test_grid_labels_round_trip_and_angles():

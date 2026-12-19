@@ -28,9 +28,11 @@ calibration:
 
 baseline:
   variance_to_keep: 0.95
-  classwise: false     # true = class-wise PCA, closer to the published 2-target decoder
-  min_train: 30        # online simulation: trials collected before the first prediction
-  add_all_trials: false
+  classwise: false     # true = class-wise PCA; "paper" = class-wise for 2 targets only
+  # Online replay. The two values below are the ones in the authors' simulation
+  # script (nTrials_before_train = 40, add_all_trials_to_trainingset = true).
+  min_train: 40        # predictions start once the training set holds more than this
+  add_all_trials: true # false = only rewarded trials join the training set
 
 registration:
   max_shift_px: 15

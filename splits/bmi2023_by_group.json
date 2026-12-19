@@ -81,6 +81,7 @@
       "n_targets": 2,
       "n_trials": 279,
       "pretraining_session": null,
+      "retraining": true,
       "project": null,
       "group": "P-saccade-2-cor_9",
       "role": "train"
@@ -96,6 +97,7 @@
       "n_targets": 2,
       "n_trials": 294,
       "pretraining_session": null,
+      "retraining": true,
       "project": null,
       "group": "P-saccade-2-cor_9",
       "role": "train"
@@ -111,6 +113,7 @@
       "n_targets": 2,
       "n_trials": 136,
       "pretraining_session": "S2R1",
+      "retraining": true,
       "project": null,
       "group": "P-saccade-2-cor_9",
       "role": "val"
@@ -126,6 +129,7 @@
       "n_targets": 2,
       "n_trials": 140,
       "pretraining_session": "S2R1",
+      "retraining": true,
       "project": null,
       "group": "P-saccade-2-cor_9",
       "role": "heldout"
@@ -141,6 +145,7 @@
       "n_targets": 2,
       "n_trials": 428,
       "pretraining_session": "S2R1",
+      "retraining": true,
       "project": null,
       "group": "P-saccade-2-cor_9",
       "role": "heldout"
@@ -156,6 +161,7 @@
       "n_targets": 2,
       "n_trials": 236,
       "pretraining_session": null,
+      "retraining": true,
       "project": null,
       "group": "L-saccade-2-cor_9",
       "role": "train"
@@ -171,6 +177,7 @@
       "n_targets": 8,
       "n_trials": 364,
       "pretraining_session": null,
+      "retraining": true,
       "project": null,
       "group": "P-saccade-8-cor_9",
       "role": "train"
@@ -186,6 +193,7 @@
       "n_targets": 2,
       "n_trials": 140,
       "pretraining_session": "S6R1",
+      "retraining": true,
       "project": null,
       "group": "L-saccade-2-cor_9",
       "role": "train"
@@ -201,6 +209,7 @@
       "n_targets": 8,
       "n_trials": 229,
       "pretraining_session": "S7R1",
+      "retraining": true,
       "project": null,
       "group": "P-saccade-8-cor_9",
       "role": "train"
@@ -216,6 +225,7 @@
       "n_targets": 2,
       "n_trials": 266,
       "pretraining_session": "S6R1",
+      "retraining": true,
       "project": null,
       "group": "L-saccade-2-cor_9",
       "role": "val"
@@ -231,6 +241,7 @@
       "n_targets": 2,
       "n_trials": 197,
       "pretraining_session": "S6R1",
+      "retraining": true,
       "project": null,
       "group": "L-saccade-2-cor_9",
       "role": "heldout"
@@ -246,6 +257,7 @@
       "n_targets": 2,
       "n_trials": 190,
       "pretraining_session": "S6R1",
+      "retraining": false,
       "project": null,
       "group": "L-saccade-2-cor_9",
       "role": "heldout"
@@ -261,6 +273,7 @@
       "n_targets": 8,
       "n_trials": 272,
       "pretraining_session": null,
+      "retraining": true,
       "project": null,
       "group": "L-saccade-8-cor_11",
       "role": "train"
@@ -276,6 +289,7 @@
       "n_targets": 8,
       "n_trials": 236,
       "pretraining_session": "S7R1",
+      "retraining": true,
       "project": null,
       "group": "P-saccade-8-cor_9",
       "role": "val"
@@ -291,6 +305,7 @@
       "n_targets": 8,
       "n_trials": 293,
       "pretraining_session": "S13R1",
+      "retraining": false,
       "project": null,
       "group": "L-saccade-8-cor_11",
       "role": "train"
@@ -306,6 +321,7 @@
       "n_targets": 8,
       "n_trials": 222,
       "pretraining_session": "S7R1",
+      "retraining": true,
       "project": null,
       "group": "P-saccade-8-cor_9",
       "role": "heldout"
@@ -321,6 +337,7 @@
       "n_targets": 8,
       "n_trials": 186,
       "pretraining_session": "S13R1",
+      "retraining": true,
       "project": null,
       "group": "L-saccade-8-cor_11",
       "role": "train"
@@ -336,6 +353,7 @@
       "n_targets": 2,
       "n_trials": 129,
       "pretraining_session": null,
+      "retraining": true,
       "project": null,
       "group": "P-reach-2-cor_9",
       "role": "train"
@@ -351,6 +369,7 @@
       "n_targets": 8,
       "n_trials": 203,
       "pretraining_session": "S13R1",
+      "retraining": true,
       "project": null,
       "group": "L-saccade-8-cor_11",
       "role": "val"
@@ -366,6 +385,7 @@
       "n_targets": 2,
       "n_trials": 155,
       "pretraining_session": "S18R1",
+      "retraining": true,
       "project": null,
       "group": "P-reach-2-cor_9",
       "role": "train"
@@ -381,6 +401,7 @@
       "n_targets": 8,
       "n_trials": 291,
       "pretraining_session": "S13R1",
+      "retraining": true,
       "project": null,
       "group": "L-saccade-8-cor_11",
       "role": "heldout"
@@ -396,6 +417,7 @@
       "n_targets": 2,
       "n_trials": 162,
       "pretraining_session": "S18R1",
+      "retraining": true,
       "project": null,
       "group": "P-reach-2-cor_9",
       "role": "val"
@@ -411,6 +433,7 @@
       "n_targets": 8,
       "n_trials": 225,
       "pretraining_session": "S13R1",
+      "retraining": true,
       "project": null,
       "group": "L-saccade-8-cor_11",
       "role": "heldout"
@@ -426,6 +449,7 @@
       "n_targets": 2,
       "n_trials": 126,
       "pretraining_session": "S18R1",
+      "retraining": true,
       "project": null,
       "group": "P-reach-2-cor_9",
       "role": "heldout"

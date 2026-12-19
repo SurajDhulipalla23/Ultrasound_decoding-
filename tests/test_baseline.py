@@ -86,3 +86,17 @@ def test_only_successful_trials_join_the_training_set():
     success[:10] = True
     out = simulate_online(x, y, 2, success=success, min_train=20)
     assert out["n_predicted"] == 0 and np.isnan(out["accuracy"])
+
+
+@pytest.mark.parametrize("classwise", [False, True])
+def test_isometric_coordinates_leave_predictions_unchanged(classwise):
+    from fus_xsession.baseline.pca_lda import isometric_coordinates
+
+    rng = np.random.default_rng(3)
+    y = rng.integers(1, 3, 90)
+    x = rng.normal(size=(90, 400)) + 0.35 * (y[:, None] == 2) * rng.normal(size=400)
+    z = isometric_coordinates(x)
+    assert z.shape[1] <= 90 and np.allclose(z @ z.T, x @ x.T)
+    full = DirectionDecoder(2, classwise=classwise).fit(x[:60], y[:60])
+    small = DirectionDecoder(2, classwise=classwise).fit(z[:60], y[:60])
+    assert np.array_equal(full.predict(x[60:]), small.predict(z[60:]))

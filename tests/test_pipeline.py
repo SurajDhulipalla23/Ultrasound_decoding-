@@ -106,11 +106,17 @@ def test_alignment_matters_for_the_linear_decoder(cfg):
 def test_reproduction_replays_scratch_and_reuse(cfg):
     results = reproduce.run(cfg)
     assert set(results["role"]) == {"train", "val"}
-    assert set(results["mode"]) == {"scratch", "reuse"}
+    assert set(results["mode"]) == {"recorded", "as_run", "scratch", "reuse"}
+    agreement = reproduce.agreement_table(results)
+    assert agreement["agreement_with_recorded"].between(0, 1).all() and len(agreement) > 0
     reuse = results[results["mode"] == "reuse"]
     assert (reuse["n_predicted"] == reuse["n_trials"]).all()  # predicts from the first trial
+    # The synthetic closed-loop decoder is right well above chance by construction.
+    recorded = results[results["mode"] == "recorded"]
+    assert (recorded["accuracy"] > 0.5).all() and (recorded["accuracy"] < 1).any()
     table = reproduce.reproduction_table(results)
     assert len(table) == 4 and table["accuracy_ours"].notna().all()
+    assert table["accuracy_recorded"].notna().any()
 
 
 def test_onset_curve_rises_after_the_memory_period_starts(cfg):

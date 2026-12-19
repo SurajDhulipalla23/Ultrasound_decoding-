@@ -29,6 +29,21 @@ def _pca_basis(x_centred: np.ndarray, variance_to_keep: float) -> np.ndarray:
     return (x_centred.T @ evecs[:, :keep]) / np.sqrt(evals[:keep])
 
 
+def isometric_coordinates(x: np.ndarray) -> np.ndarray:
+    """Rewrite `n` trials of `d` voxels as `n` trials of at most `n` numbers, exactly.
+
+    The rows keep all their inner products, and PCA, class-wise PCA and LDA only
+    ever use inner products between trials, so a decoder fitted and tested on
+    the result predicts what it would on the voxels. With a few hundred trials
+    and tens of thousands of voxels this makes trial-by-trial retraining about a
+    hundred times cheaper. No labels are involved.
+    """
+    x = np.asarray(x, dtype=np.float64).reshape(len(x), -1)
+    evals, evecs = np.linalg.eigh(x @ x.T)
+    keep = evals > 1e-12 * max(float(evals[-1]), 0.0)
+    return evecs[:, keep] * np.sqrt(evals[keep])
+
+
 class PCALDA:
     """PCA followed by LDA on flattened trials. Labels can be any integers."""
 
@@ -96,10 +111,14 @@ class DirectionDecoder:
     component and one for the vertical, combined into a grid position.
     """
 
-    def __init__(self, n_targets: int, variance_to_keep: float = 0.95, classwise: bool = False):
+    def __init__(
+        self, n_targets: int, variance_to_keep: float = 0.95, classwise: bool | str = False
+    ):
         if n_targets not in (2, 8):
             raise ValueError(f"unsupported number of targets: {n_targets}")
         self.n_targets = n_targets
+        if classwise == "paper":  # class-wise PCA for two targets, plain PCA for eight
+            classwise = n_targets == 2
         self.kwargs = {"variance_to_keep": variance_to_keep, "classwise": classwise}
 
     def fit(self, x: np.ndarray, y: np.ndarray) -> DirectionDecoder:

@@ -69,5 +69,8 @@ def random_params(
 ) -> torch.Tensor:
     """Uniform random shifts and rotations, imitating day-to-day probe placement."""
     u = torch.rand(n, 3, generator=generator) * 2 - 1
-    scale = torch.tensor([max_shift_px, max_shift_px, np.deg2rad(max_rot_deg)])
+    # float32 on purpose: a NumPy scalar here makes the tensor float64, which Apple's
+    # GPU backend cannot hold.
+    scale = torch.tensor([max_shift_px, max_shift_px, float(np.deg2rad(max_rot_deg))],
+                         dtype=torch.float32)
     return u * scale

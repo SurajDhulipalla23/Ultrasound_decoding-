@@ -262,11 +262,12 @@ def summary_tables(df: pd.DataFrame, results: Path, out: Path) -> list[Path]:
             "median over seeds of the smallest calibration size from which every larger size "
             "is significant (p < 0.05).\n\n" + table.round(3).to_markdown(index=False) + "\n")
         paths.append(path)
-    repro = results / "reproduction_table.csv"
-    if repro.exists():
-        path = out / "reproduction_table.md"
-        path.write_text(pd.read_csv(repro).round(3).to_markdown(index=False) + "\n")
-        paths.append(path)
+    for name in ("reproduction_table", "reproduction_agreement"):
+        source = results / f"{name}.csv"
+        if source.exists():
+            path = out / f"{name}.md"
+            path.write_text(pd.read_csv(source).round(3).to_markdown(index=False) + "\n")
+            paths.append(path)
     return paths
 
 
