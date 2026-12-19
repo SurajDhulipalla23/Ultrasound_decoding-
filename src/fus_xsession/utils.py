@@ -39,13 +39,18 @@ def pick_device(requested: str = "auto") -> str:
 
 
 def git_commit() -> str:
-    """Current commit hash, with `+dirty` when the tree has uncommitted changes."""
+    """Current commit hash, with `+dirty` when code, configs or splits have uncommitted changes.
+
+    `results/` is left out of the check: its files are outputs, and a run that
+    rewrites them would otherwise mark the next run dirty.
+    """
     try:
         sha = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
         ).stdout.strip()
         dirty = subprocess.run(
-            ["git", "status", "--porcelain"], cwd=REPO_ROOT, capture_output=True, text=True
+            ["git", "status", "--porcelain", "--", ".", ":(exclude)results"],
+            cwd=REPO_ROOT, capture_output=True, text=True,
         ).stdout.strip()
         return sha + ("+dirty" if dirty else "")
     except (subprocess.CalledProcessError, FileNotFoundError):
